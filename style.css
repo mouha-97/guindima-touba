@@ -45,3 +45,17 @@ a{color:var(--lien)}
 .leaflet-control-attribution{font-size:13px}.leaflet-control-attribution a{color:var(--lien)}
 @media(max-width:699px){body{grid-template:46% minmax(0,1fr)/minmax(0,1fr)}#zone{order:-1}#ici{padding:14px 16px 16px}h1{margin-bottom:8px}#cherche{padding:14px 16px 0}#titre{margin-inline:16px}}
 .rues .leaflet-tooltip.qt{display:none}
+[hidden]{display:none!important}
+.bt.sombre{background:#4a4ab0;color:#fff}.bt.sombre[aria-expanded=true]{background:#fff;color:#24246e}
+.volet{padding:18px 20px;border-bottom:1px solid var(--trait);background:var(--bg)}
+.volet h2{font-size:22px;line-height:1.1;margin:0 0 12px}.volet p{margin:0 0 10px}.volet ul{padding:0;margin:0 0 8px}
+.volet li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--trait)}
+.appels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.appels a{background:light-dark(#d43d1a,#b93312);color:#fff;text-decoration:none;border-radius:10px;padding:9px 6px;text-align:center;font-size:15px}.appels b{display:block;font-size:25px;line-height:1.1}
+.volet label{display:block;font-size:15px;margin:10px 0 4px}
+.volet select,.volet input{width:100%;min-height:48px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--trait);border-radius:10px;padding:0 12px}
+.deux{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px}
+.bt.plein,.volet li .bt{background:var(--nuit);color:#fff}.bt.plein{display:block;margin-top:14px}
+.bt.bord{border:2px solid var(--trait);background:none;color:var(--ink)}
+.mini{font-size:14px;color:var(--doux)}
+#r-vu{background:var(--sol);border-radius:12px;padding:14px;margin-bottom:14px}#r-lieu{font-size:20px;font-weight:600;line-height:1.2}#r-vu .actions{margin-top:4px}#r-vu .bord{border-color:var(--ink)}

@@ -71,7 +71,7 @@ function dessiner() {
   const cible = choisi || l.repere;
   lien = L.polyline([[point.lat, point.lon], [cible.lat, cible.lon]], { color: "#d43d1a", weight: 4, dashArray: "2 9", interactive: false }).addTo(carte);
   if (precision) rond = L.circle([point.lat, point.lon], { radius: precision, color: "#d43d1a", weight: 1, interactive: false }).addTo(carte);
-  liste();
+  liste(); urgences(); rendezVous();
 }
 function liste() {
   const q = simple($("q").value.trim());
@@ -90,7 +90,7 @@ $("cats").onclick = e => {
   for (const x of $("cats").children) x.setAttribute("aria-pressed", x.dataset.c === cat);
   liste();
 };
-$("gps").onclick = () => {
+function gps() {
   const echec = m => $("etat").textContent = m;
   if (!navigator.geolocation) return echec("GPS indisponible ici : touchez la carte à la place");
   echec("Recherche de votre position…");
@@ -98,8 +98,58 @@ $("gps").onclick = () => {
     p => { placer(p.coords.latitude, p.coords.longitude, "gps", p.coords.accuracy); carte.setView([point.lat, point.lon], 15); },
     e => echec(e.code === 1 ? "Position non autorisée ici : touchez la carte à la place" : "Position introuvable : touchez la carte à la place"),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
-};
-const demarrer = s => { if (s?.point) { ({ point, source } = s); moi.setLatLng([point.lat, point.lon]); carte.setView([point.lat, point.lon], 14); $("q").value = s.q || ""; } dessiner(); };
+}
+$("gps").onclick = $("r-gps").onclick = gps;
+// --- Magal : urgences et points de rencontre ---
+const SITE = "https://mouha-97.github.io/guindima-touba/";
+const aller = r => `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}`;
+const parId = id => REPERES.find(r => r.id === id);
+function ouvrir(nom) {
+  for (const n of ["rdv", "urgence"]) { const o = n === nom; $(n).hidden = !o; $("b-" + n).setAttribute("aria-expanded", o); }
+  if (nom) requestAnimationFrame(() => $(nom).scrollIntoView({ block: "start" }));
+}
+$("b-rdv").onclick = () => ouvrir($("rdv").hidden ? "rdv" : "");
+$("b-urgence").onclick = () => { const o = $("urgence").hidden; ouvrir(o ? "urgence" : ""); if (o && source === "exemple") gps(); };
+function urgences() {
+  const tri = REPERES.filter(r => r.cat === "sante" || r.cat === "securite").map(r => ({ r, d: distance(point, r) })).sort((a, b) => a.d - b.d);
+  // Le lieu de soins le plus proche, l'hôpital le plus proche, la police ou gendarmerie la plus proche.
+  const vus = new Set([tri.find(x => x.r.cat === "sante"), tri.find(x => x.r.nom.startsWith("Hôpital")), tri.find(x => x.r.cat === "securite")]);
+  $("u-source").textContent = { exemple: "Distances depuis le point d’exemple, pas depuis vous. Touchez « Où suis-je ? ».", point: "Distances depuis le point choisi sur la carte :", gps: "Les plus proches de vous :" }[source];
+  $("u-liste").innerHTML = [...vus].map(({ r, d }) => `<li><span><b>${r.nom}</b><small>${metres(d)}, ${direction(point, r)}</small></span><a class="bt" href="${aller(r)}" target="_blank" rel="noopener" aria-label="Y aller : ${r.nom}">Y aller</a></li>`).join("");
+}
+// Le rendez-vous reste sur le téléphone ; le lien partagé ne contient que le lieu (#rdv-ocass).
+let rdv = null;
+try { rdv = JSON.parse(localStorage.getItem("guindima-rdv")); } catch {}
+if (!parId(rdv?.id)) rdv = null;
+const garder = () => { try { rdv ? localStorage.setItem("guindima-rdv", JSON.stringify(rdv)) : localStorage.removeItem("guindima-rdv"); } catch {} };
+const heure = h => h ? " à " + h.replace(":", " h ") : "";
+$("r-choix").innerHTML = ["Touba", "Mbacké"].map(v => `<optgroup label="${v}">${REPERES.filter(r => r.ville === v && r.rang < 3 && r.cat !== "quartier").sort((a, b) => a.rang - b.rang || a.nom.localeCompare(b.nom, "fr")).map(r => `<option value="${r.id}">${r.nom}</option>`).join("")}</optgroup>`).join("");
+if (rdv) { $("r-choix").value = rdv.id; $("r-heure").value = rdv.heure || ""; $("r-detail").value = rdv.detail || ""; }
+function saisie() { return { id: $("r-choix").value, heure: $("r-heure").value, detail: $("r-detail").value.trim() }; }
+function preparer() {
+  const s = saisie(), r = parId(s.id);
+  $("r-envoi").href = "https://wa.me/?text=" + encodeURIComponent(`Rendez-vous : ${r.nom}${heure(s.heure)}${s.detail ? "\n" + s.detail : ""}\nPour y aller : ${SITE}#rdv-${r.id}`);
+}
+for (const i of ["r-choix", "r-heure", "r-detail"]) $(i).addEventListener("input", preparer);
+$("r-choix").addEventListener("change", () => choisir(parId($("r-choix").value)));
+$("r-envoi").addEventListener("click", () => { rdv = saisie(); garder(); rendezVous(); });
+$("r-fin").onclick = () => { rdv = null; garder(); if (location.hash) history.replaceState(null, "", location.pathname + location.search); rendezVous(); };
+function rendezVous() {
+  $("r-vu").hidden = !rdv; if (!rdv) return;
+  const r = parId(rdv.id), d = distance(point, r);
+  $("r-lieu").textContent = r.nom + heure(rdv.heure) + (rdv.detail ? ". " + rdv.detail : "");
+  $("r-ou").textContent = source === "exemple" ? "Touchez « Ma position » pour savoir où il se trouve par rapport à vous." : d < 60 ? "Vous y êtes presque." : `À ${metres(d)} ${direction(point, r)} de ${source === "gps" ? "vous" : "ce point"}.`;
+  $("r-aller").href = aller(r);
+}
+function lienRecu() {
+  const r = parId(location.hash.match(/^#rdv-([a-z0-9-]+)$/)?.[1]);
+  if (!r) return false;
+  if (rdv?.id !== r.id) rdv = { id: r.id };
+  garder(); $("r-choix").value = r.id; preparer(); ouvrir("rdv"); choisir(r); return true;
+}
+addEventListener("hashchange", lienRecu);
+
+const demarrer = s => { if (s?.point) { ({ point, source } = s); moi.setLatLng([point.lat, point.lon]); carte.setView([point.lat, point.lon], 14); $("q").value = s.q || ""; } dessiner(); if (!lienRecu()) { preparer(); if (rdv) ouvrir("rdv"); } };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ point, source: source === "gps" ? "point" : source, q: $("q").value }));
 hot?.ready ? hot.ready(demarrer) : demarrer();

@@ -8,7 +8,16 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <main>
 <section id="ici" aria-live="polite"><h1>GUINDIMA TOUBA</h1><p id="etat"></p><p id="phrase"></p><p id="quartier"></p>
-<div class="actions"><button class="bt vif" id="gps">Où suis-je ?</button><a class="bt" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="bt" id="copier">Copier</button></div></section>
+<div class="actions"><button class="bt vif" id="gps">Où suis-je ?</button><a class="bt" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="bt" id="copier">Copier</button>
+<button class="bt sombre" id="b-rdv" aria-expanded="false" aria-controls="rdv">Se retrouver</button><button class="bt sombre" id="b-urgence" aria-expanded="false" aria-controls="urgence">Urgences</button></div></section>
+<section id="urgence" class="volet" hidden><h2>Urgences</h2>
+<p class="appels"><a href="tel:1515"><b>1515</b>SAMU</a><a href="tel:18"><b>18</b>Pompiers</a><a href="tel:17"><b>17</b>Police</a></p>
+<p id="u-source"></p><ul id="u-liste"></ul><p class="mini">Horaires non connus. En cas de danger, appelez d’abord.</p></section>
+<section id="rdv" class="volet" hidden><h2>Se retrouver</h2>
+<div id="r-vu" hidden><p id="r-lieu"></p><p id="r-ou"></p><div class="actions"><a class="bt vif" id="r-aller" target="_blank" rel="noopener">Y aller</a><button class="bt bord" id="r-gps">Ma position</button><button class="bt bord" id="r-fin">Effacer</button></div></div>
+<label for="r-choix">Lieu de rendez-vous</label><select id="r-choix"></select>
+<div class="deux"><div><label for="r-heure">Heure</label><input id="r-heure" type="time"></div><div><label for="r-detail">Précision</label><input id="r-detail" maxlength="80" placeholder="Devant l’entrée" autocomplete="off"></div></div>
+<a class="bt plein" id="r-envoi" href="https://wa.me/" target="_blank" rel="noopener">Envoyer au groupe</a></section>
 <div id="cherche"><input id="q" type="search" placeholder="Chercher un marché, un quartier…" aria-label="Chercher un repère" autocomplete="off"><div id="cats" role="group" aria-label="Catégories"></div></div>
 <h2 id="titre"></h2><ul id="liste"></ul>
 <footer>Prototype. Distances à vol d’oiseau. Positions issues d’OpenStreetMap, à vérifier sur le terrain.</footer>
