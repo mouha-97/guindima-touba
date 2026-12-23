@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>GUINDIMA TOUBA</title>
+<meta name="claude:search" content="GUINDIMA TOUBA : carte interactive pour se localiser à Touba et Mbacké à partir des grands repères : mosquées, marchés, gares, hôpital, quartiers. On touche la carte ou on utilise le GPS, et la page donne une phrase avec distance et direction, à partager sur WhatsApp. Prototype d'application de localisation, bleu indigo et sable.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#30308a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<main>
+<section id="ici" aria-live="polite"><h1>GUINDIMA TOUBA</h1><p id="etat"></p><p id="phrase"></p><p id="quartier"></p>
+<div class="actions"><button class="bt vif" id="gps">Où suis-je ?</button><a class="bt" id="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><button class="bt" id="copier">Copier</button></div></section>
+<div id="cherche"><input id="q" type="search" placeholder="Chercher un marché, un quartier…" aria-label="Chercher un repère" autocomplete="off"><div id="cats" role="group" aria-label="Catégories"></div></div>
+<h2 id="titre"></h2><ul id="liste"></ul>
+<footer>Prototype. Distances à vol d’oiseau. Positions issues d’OpenStreetMap, à vérifier sur le terrain.</footer>
+</main>
+<div id="zone"><div id="carte" aria-label="Carte des repères"></div><p id="note" hidden>Les rues ne s’affichent pas ici. Les repères sont à leur vraie position.</p></div>
+<script src="vendor/leaflet.js"></script><script src="data.js"></script><script src="geo.js"></script><script src="app.js"></script>
+</body></html>

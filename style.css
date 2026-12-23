@@ -1,0 +1,47 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1410);--sol:light-dark(#f0ddc2,#33241b);--ink:light-dark(#2a1810,#fbeee0);--doux:light-dark(#6d5548,#cbb3a2);--trait:light-dark(#e6d7c8,#493629);--nuit:#30308a;--lien:light-dark(#30308a,#b9baff);--vif:light-dark(#d43d1a,#ff7a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/minmax(330px,400px) minmax(0,1fr)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--vif);outline-offset:2px}
+main{overflow-y:auto;display:flex;flex-direction:column}
+#ici{background:var(--nuit);color:#fff;padding:20px 20px 22px}
+h1{font-size:17px;font-weight:600;margin:0 0 16px}
+#etat{margin:0;color:#d5d5f7;font-size:15px}
+#phrase{font-size:clamp(25px,3vw,31px);line-height:1.12;font-weight:600;margin:4px 0 6px;text-wrap:balance}
+#quartier{margin:0;min-height:1.45em}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.bt{min-height:46px;border:0;border-radius:10px;padding:10px 12px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;background:#fff;color:#24246e}
+.bt.vif{grid-column:1/-1;background:#ff7a55;color:#2a1008}
+#cherche{padding:16px 20px 0}
+#q{width:100%;min-height:48px;border:2px solid var(--trait);border-radius:10px;background:var(--bg);padding:0 14px}
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#cats button{min-height:44px;border:2px solid var(--trait);background:none;border-radius:22px;padding:0 13px;font-size:15px;cursor:pointer}
+#cats [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#titre{font-size:15px;color:var(--doux);margin:16px 20px 4px;font-weight:400}
+ul{list-style:none;margin:0;padding:0 8px 8px}
+li button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:9px 12px;border-radius:10px;cursor:pointer}
+li button:hover{background:var(--sol)}
+li b{display:block;font-weight:600;line-height:1.25}li small{font-size:14px;color:var(--doux)}
+li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ico{width:40px;height:40px;border-radius:50%;background:var(--sol);color:var(--ink);display:grid;place-items:center}
+.ico svg,.pin svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vide{padding:12px;color:var(--doux)}
+footer{margin-top:auto;padding:14px 20px 20px;font-size:14px;color:var(--doux);border-top:1px solid var(--trait)}
+a{color:var(--lien)}
+#zone{position:relative;isolation:isolate}
+#carte{color-scheme:light;position:absolute;inset:0;background:var(--sol);font:inherit}
+#note{position:absolute;z-index:500;left:12px;right:60px;top:12px;margin:0;width:fit-content;max-width:430px;background:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px}
+.pin{display:grid;place-items:center;border-radius:50%;background:var(--nuit);color:#fff;border:2px solid #fff;cursor:pointer}
+.pin svg{width:17px;height:17px}
+.moi{border-radius:50%;background:#ff7a55;border:4px solid #fff;box-shadow:0 0 0 3px #b52f10}
+.leaflet-tooltip.nom{background:none;border:0;box-shadow:none;padding:0;font:600 14px/1.1 Outfit,system-ui,sans-serif;color:var(--ink);text-shadow:0 0 3px var(--sol),0 0 3px var(--sol),0 0 5px var(--sol),0 0 5px var(--sol)}
+.leaflet-tooltip.nom::before{display:none}
+.leaflet-tooltip.qt{font-weight:400;font-size:15px;color:var(--doux)}
+.leaflet-tooltip.cache{visibility:hidden}
+.leaflet-bar a,.leaflet-control-attribution,.leaflet-control-scale-line{background:var(--bg)!important;color:var(--ink)!important}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
+.leaflet-control-attribution{font-size:13px}.leaflet-control-attribution a{color:var(--lien)}
+@media(max-width:699px){body{grid-template:46% minmax(0,1fr)/minmax(0,1fr)}#zone{order:-1}#ici{padding:14px 16px 16px}h1{margin-bottom:8px}#cherche{padding:14px 16px 0}#titre{margin-inline:16px}}
+.rues .leaflet-tooltip.qt{display:none}
