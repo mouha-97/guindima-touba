@@ -16,9 +16,10 @@ function metres(m) {
 }
 function localiser(p, lieux) {
   const tri = l => l.map(r => ({ r, d: distance(r, p) })).sort((a, b) => a.d - b.d);
-  const proches = tri(lieux.filter(r => r.cat !== "quartier")), quartier = tri(lieux.filter(r => r.cat === "quartier"))[0];
+  const proches = tri(lieux.filter(r => r.cat !== "quartier" && r.rang < 3)), quartier = tri(lieux.filter(r => r.cat === "quartier"))[0];
+  const service = tri(lieux.filter(r => r.rang === 3))[0];
   const { r, d } = proches[0], hors = d > 10000;
   const phrase = d < 60 ? "Juste à côté " + r.de : `À ${metres(d)} ${direction(r, p)} ${r.de}`;
-  return { phrase, repere: r, hors, proches, quartier: quartier.d < 2500 ? quartier.r : null };
+  return { phrase, repere: r, hors, proches, service: service && service.d <= 300 && service.d < d ? service : null, quartier: quartier.d < 2500 ? quartier.r : null };
 }
 if (typeof module !== "undefined") module.exports = { distance, direction, metres, localiser };

@@ -16,7 +16,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, att
 const pins = REPERES.map(r => {
   const q = r.cat === "quartier", t = r.rang === 1 ? 34 : 28;
   const m = L.marker([r.lat, r.lon], { title: r.nom, alt: r.nom, opacity: 1, icon: L.divIcon(q ? { className: "", html: "", iconSize: [1, 1] } : { className: "pin", html: icone(r.cat), iconSize: [t, t] }) })
-    .bindTooltip(document.createTextNode(r.nom).textContent, { permanent: true, direction: q ? "center" : "bottom", offset: q ? [0, 0] : [0, t / 2], className: q ? "nom qt" : "nom" })
+    .bindTooltip(document.createTextNode(r.nom).textContent, { permanent: true, direction: q ? "center" : "bottom", offset: q ? [0, 0] : [0, t / 2], opacity: 1, className: q ? "nom qt" : "nom" })
     .on("click", () => choisir(r)).addTo(carte);
   return { r, m };
 });
@@ -36,6 +36,15 @@ function etiquettes() {
     el.classList.toggle("cache", choc); if (!choc) pris.push(b);
   }
 }
+// Pharmacies et stations : visibles de près, ou quand on les demande.
+function visibles() {
+  const pres = carte.getZoom() >= 15;
+  for (const { r, m } of pins) {
+    const v = r.rang < 3 || pres || cat === r.cat || choisi === r;
+    if (v !== carte.hasLayer(m)) v ? m.addTo(carte) : m.remove();
+  }
+}
+carte.on("zoomend", visibles);
 carte.on("zoomend moveend", () => requestAnimationFrame(etiquettes));
 
 function choisir(r) {
@@ -50,8 +59,9 @@ function dessiner() {
   $("etat").textContent = { exemple: "Exemple : touchez la carte pour changer de point", point: "Le point choisi se trouve", gps: `Vous êtes${precision ? ` (GPS à ${metres(precision)} près)` : ""}` }[source];
   $("phrase").textContent = l.hors ? "Hors de la zone Touba–Mbacké" : l.phrase;
   $("quartier").textContent = l.hors ? "Le repère le plus proche est à " + metres(l.proches[0].d) + "." : l.quartier ? "Vers " + l.quartier.nom + ", " + l.quartier.ville : l.repere.ville;
+  if (!l.hors && l.service) $("quartier").textContent += `. ${l.service.r.nom} à ${metres(l.service.d)}`;
   const url = `https://www.google.com/maps/search/?api=1&query=${point.lat.toFixed(6)},${point.lon.toFixed(6)}`;
-  const texte = (l.hors ? "Position" : l.phrase + (l.quartier ? ` (vers ${l.quartier.nom})` : "")) + "\n" + url;
+  const texte = (l.hors ? "Position" : l.phrase + (l.quartier ? ` (vers ${l.quartier.nom})` : "") + (l.service ? `, ${l.service.r.nom} à ${metres(l.service.d)}` : "")) + "\n" + url;
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(texte);
   $("copier").onclick = async () => {
     try { await navigator.clipboard.writeText(texte); $("copier").textContent = "Copié"; } catch { $("copier").textContent = "Copie refusée"; }
@@ -61,11 +71,12 @@ function dessiner() {
   const cible = choisi || l.repere;
   lien = L.polyline([[point.lat, point.lon], [cible.lat, cible.lon]], { color: "#d43d1a", weight: 4, dashArray: "2 9", interactive: false }).addTo(carte);
   if (precision) rond = L.circle([point.lat, point.lon], { radius: precision, color: "#d43d1a", weight: 1, interactive: false }).addTo(carte);
-  liste(); requestAnimationFrame(etiquettes);
+  liste();
 }
 function liste() {
   const q = simple($("q").value.trim());
   const vus = REPERES.filter(r => (!cat || r.cat === cat) && simple(r.nom + " " + r.ville + " " + CATEGORIES[r.cat].nom).includes(q)).map(r => ({ r, d: distance(point, r) })).sort((a, b) => a.d - b.d);
+  visibles(); requestAnimationFrame(etiquettes);
   pins.forEach(p => p.m.setOpacity(!cat || p.r.cat === cat ? 1 : .3));
   $("titre").textContent = `${vus.length} ${vus.length > 1 ? "repères" : "repère"}, du plus proche au plus loin`;
   $("liste").innerHTML = vus.map(({ r, d }) => `<li><button data-id="${r.id}"><span class="ico">${icone(r.cat)}</span><span><b>${r.nom}</b><small>${r.ville}, ${direction(point, r)} du point</small></span><span>${metres(d)}</span></button></li>`).join("") || '<li class="vide">Aucun repère trouvé. Essayez « marché », « gare » ou un nom de quartier.</li>';
